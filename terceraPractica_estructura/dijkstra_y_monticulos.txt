@@ -1,0 +1,117 @@
+==============================================================================
+  APLICACIÓN DE LOS MONTÍCULOS MÍNIMOS AL ALGORITMO DE DIJKSTRA
+==============================================================================
+
+INTRODUCCIÓN
+------------
+El algoritmo de Dijkstra es uno de los algoritmos más importantes en teoría de
+grafos: dado un grafo ponderado con pesos no negativos en sus aristas y un
+vértice de origen, calcula el camino más corto (de menor costo) desde ese
+vértice hacia todos los demás nodos del grafo.
+
+Fue diseñado por el científico computacional holandés Edsger W. Dijkstra en
+1956 y publicado en 1959. Hoy en día tiene aplicaciones fundamentales en redes
+de computadoras, sistemas de navegación GPS, enrutamiento de paquetes en
+Internet (protocolo OSPF), y planificación de rutas en inteligencia artificial.
+
+
+FUNCIONAMIENTO BÁSICO DEL ALGORITMO
+-------------------------------------
+Dijkstra mantiene un conjunto de vértices ya "visitados" (con distancia mínima
+definitivamente conocida) y un conjunto de vértices "pendientes". En cada paso:
+
+  1. Se selecciona el vértice pendiente con la distancia acumulada más pequeña.
+  2. Se marca ese vértice como visitado.
+  3. Se actualizan (relajan) las distancias de sus vecinos: si pasar por el
+     vértice recién visitado ofrece un camino más corto hacia un vecino, se
+     actualiza la distancia de ese vecino.
+  4. Se repite el proceso hasta visitar todos los vértices (o alcanzar el
+     destino deseado).
+
+El paso clave es el número 1: elegir eficientemente el vértice pendiente con
+la menor distancia acumulada. Aquí es exactamente donde entra el montículo
+mínimo (min-heap).
+
+
+ROL DEL MONTÍCULO MÍNIMO EN DIJKSTRA
+--------------------------------------
+Sin una estructura de datos especializada, encontrar el vértice de menor
+distancia en cada iteración requiere recorrer todos los vértices pendientes,
+lo que cuesta O(V) por iteración y da una complejidad total de O(V²) para el
+algoritmo completo (siendo V el número de vértices).
+
+Al utilizar un montículo mínimo como "cola de prioridad", el proceso mejora
+considerablemente:
+
+  • EXTRACCIÓN DEL MÍNIMO (eliminarMin):
+    En cada iteración, el vértice con la distancia acumulada más pequeña se
+    encuentra siempre en la raíz del montículo. Extraerlo tiene un costo de
+    O(log V), ya que downHeapify restaura la propiedad del montículo en tiempo
+    logarítmico.
+
+  • INSERCIÓN Y ACTUALIZACIÓN (insertar / decreaseKey):
+    Cuando se relaja un vecino y se descubre un camino más corto, su nueva
+    distancia se inserta o actualiza en el montículo. La operación upHeapify
+    posiciona correctamente el nodo en O(log V).
+
+  • COMPLEJIDAD TOTAL MEJORADA:
+    Con un montículo mínimo binario, Dijkstra alcanza una complejidad de
+    O((V + E) · log V), donde E es el número de aristas. En grafos dispersos
+    (donde E << V²), esto es una mejora radical sobre O(V²).
+    Con un montículo de Fibonacci (una estructura más avanzada), la complejidad
+    puede mejorar aún más a O(E + V · log V).
+
+
+CORRESPONDENCIA DIRECTA ENTRE EL HEAP Y DIJKSTRA
+--------------------------------------------------
+  ┌──────────────────────────┬────────────────────────────────────────────┐
+  │ Operación en MinHeap     │ Uso en Dijkstra                            │
+  ├──────────────────────────┼────────────────────────────────────────────┤
+  │ insertar(vértice, dist)  │ Agregar un vértice con su distancia inicial│
+  │ eliminarMin()            │ Seleccionar el vértice más cercano         │
+  │ peek()                   │ Consultar cuál es el próximo vértice       │
+  │ upHeapify()              │ Actualizar prioridad al relajar una arista  │
+  │ downHeapify()            │ Restaurar orden tras extraer la raíz       │
+  └──────────────────────────┴────────────────────────────────────────────┘
+
+
+EJEMPLO ILUSTRATIVO
+--------------------
+Considere el grafo:
+
+       (2)       (5)
+   A ───── B ───── D
+   │       │       │
+  (6)     (3)     (1)
+   │       │       │
+   C ───── E ───── F
+       (4)       (2)
+
+Partiendo desde A con distancias iniciales [A=0, B=∞, C=∞, D=∞, E=∞, F=∞]:
+
+  Paso 1: Heap contiene {A=0}. Se extrae A (mínimo).
+          Se relajan: B→2, C→6. Heap: {B=2, C=6}.
+
+  Paso 2: Se extrae B=2 (mínimo).
+          Se relajan: D→7, E→5. Heap: {E=5, C=6, D=7}.
+
+  Paso 3: Se extrae E=5 (mínimo).
+          Se relajan: F→7 (5+2), C queda en 6 (sin mejora). Heap: {C=6, D=7, F=7}.
+
+  ...y así sucesivamente, siempre extrayendo el mínimo del heap.
+
+En cada paso, el montículo garantiza que el vértice elegido sea siempre
+el de menor distancia acumulada, haciendo el algoritmo correcto y eficiente.
+
+
+CONCLUSIÓN
+----------
+El montículo mínimo no es solo una estructura de datos auxiliar para Dijkstra:
+es el componente que transforma el algoritmo de una solución cuadrática simple
+a una solución logarítmica eficiente, capaz de manejar grafos con millones de
+nodos (como los que usan las aplicaciones de navegación modernas). La propiedad
+fundamental del min-heap —que la raíz siempre contiene el elemento de menor
+valor— se alinea perfectamente con la necesidad de Dijkstra de seleccionar
+siempre el vértice no visitado de menor distancia acumulada.
+
+==============================================================================
